@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center - Video Production Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --accent-red: #f85149;
+            --accent-orange: #d29922;
+            --accent-yellow: #dbab09;
+            --accent-green: #3fb950;
+            --accent-blue: #58a6ff;
+            --accent-purple: #a371f7;
+            --hover-bg: #30363d;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 240px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 16px 0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: background 0.15s;
+            color: var(--text-secondary);
+        }
+
+        .sidebar-item:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .sidebar-item.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .sidebar-icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 60px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .search-container {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px 8px 36px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            opacity: 0.5;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-bell {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+
+        .alert-bell:hover {
+            background: var(--hover-bg);
+        }
+
+        .alert-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-red);
+            border-radius: 50%;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--hover-bg);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #409eff;
+        }
+
+        .ai-assistant-btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border: none;
+        }
+
+        .ai-assistant-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto auto auto auto;
+            gap: 16px;
+        }
+
+        /* Alerts Strip */
+        .alerts-strip {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .alert-card {
+            flex-shrink: 0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.15s;
+            min-width: 280px;
+        }
+
+        .alert-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .alert-card.critical {
+            background: rgba(248, 81, 73, 0.15);
+            border: 1px solid var(--accent-red);
+        }
+
+        .alert-card.warning {
+            background: rgba(210, 153, 34, 0.15);
+            border: 1px solid var(--accent-orange);
+        }
+
+        .alert-card.info {
+            background: rgba(219, 171, 9, 0.15);
+            border: 1px solid var(--accent-yellow);
+        }
+
+        .alert-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .alert-card.critical .alert-icon {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .alert-card.warning .alert-icon {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .alert-card.info .alert-icon {
+            background: var(--accent-yellow);
+            color: black;
+        }
+
+        .alert-text {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .alert-subtext {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Panel Styles */
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .panel-action {
+            font-size: 12px;
+            color: var(--accent-blue);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .panel-action:hover {
+            text-decoration: underline;
+        }
+
+        /* Pipeline Flow */
+        .pipeline-flow {
+            grid-column: 1 / 4;
+            grid-row: 2;
+        }
+
+        .flow-container {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .flow-stage {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+        }
+
+        .flow-stage:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .stage-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .stage-count {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 8px;
+        }
+
+        .stage-metric {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .stage-warning {
+            color: var(--accent-orange);
+        }
+
+        .stage-danger {
+            color: var(--accent-red);
+        }
+
+        /* Team Heatmap */
+        .team-heatmap {
+            grid-column: 4 / 5;
+            grid-row: 2 / 4;
+        }
+
+        .team-member {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .team-member:last-child {
+            border-bottom: none;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+        }
+
+        .avatar.green { background: var(--accent-green); }
+        .avatar.yellow { background: var(--accent-yellow); color: black; }
+        .avatar.red { background: var(--accent-red); }
+        .avatar.blue { background: var(--accent-blue); }
+        .avatar.purple { background: var(--accent-purple); }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .member-role {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .load-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .load-bar {
+            width: 60px;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .load-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .load-fill.green { background: var(--accent-green); }
+        .load-fill.yellow { background: var(--accent-yellow); }
+        .load-fill.red { background: var(--accent-red); }
+
+        .load-percent {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .overdue-badge {
+            font-size: 10px;
+            background: var(--accent-red);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* Today's Execution */
+        .today-execution {
+            grid-column: 1 / 3;
+            grid-row: 3;
+        }
+
+        .execution-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .execution-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .execution-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .priority-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .priority-dot.high { background: var(--accent-red); }
+        .priority-dot.medium { background: var(--accent-orange); }
+        .priority-dot.low { background: var(--accent-green); }
+
+        .execution-details {
+            flex: 1;
+        }
+
+        .execution-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .execution-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 12px;
+        }
+
+        .execution-status {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: var(--bg-primary);
+        }
+
+        /* Pod Performance */
+        .pod-performance {
+            grid-column: 3 / 5;
+            grid-row: 3;
+        }
+
+        .pods-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            flex: 1;
+        }
+
+        .pod-card {
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+        }
+
+        .pod-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .pod-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pod-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .pod-stat-label {
+            color: var(--text-secondary);
+        }
+
+        .pod-stat-value {
+            font-weight: 600;
+        }
+
+        .pod-issues {
+            font-size: 11px;
+            color: var(--accent-red);
+            margin-top: 8px;
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            grid-column: 1 / 3;
+            grid-row: 4;
+        }
+
+        .feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 200px;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .feed-item:last-child {
+            border-bottom: none;
+        }
+
+        .feed-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            min-width: 50px;
+        }
+
+        .feed-content {
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .feed-highlight {
+            color: var(--accent-blue);
+            font-weight: 500;
+        }
+
+        /* AI Insights */
+        .ai-insights {
+            grid-column: 3 / 5;
+            grid-row: 4;
+            background: linear-gradient(135deg, rgba(163, 113, 247, 0.1), rgba(88, 166, 255, 0.1));
+            border: 1px solid var(--accent-purple);
+        }
+
+        .insight-item {
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent-purple);
+        }
+
+        .insight-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .insight-title {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .insight-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Slide-over Panel */
+        .slide-panel {
+            position: fixed;
+            top: 0;
+            right: -600px;
+            width: 600px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-panel.open {
+            right: 0;
+        }
+
+        .slide-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slide-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .slide-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Operations</div>
+            <div class="sidebar-item active">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Command Center
+            </div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Pipeline
+            </div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Calendar
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-title">Team</div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Workload
+            </div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Performance
+            </div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Pods
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-title">Clients</div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Client Overview
+            </div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Requests
+            </div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Approvals
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-title">Intelligence</div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                Analytics
+            </div>
+            <div class="sidebar-item">
+                <svg class="sidebar-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M0 0h16v16H0z"/>
+                </svg>
+                AI Insights
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="search-container">
+                <svg class="search-icon" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                </svg>
+                <input type="text" class="search-input" placeholder="Search videos, clients, team...">
+            </div>
+
+            <div class="top-actions">
+                <div class="alert-bell">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zM8 1.918l-.797.161A4.002 4.002 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4.002 4.002 0 0 0-3.203-3.92L8 1.917zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5.002 5.002 0 0 1 13 6c0 .88.32 4.2 1.22 6z"/>
+                    </svg>
+                    <span class="alert-badge"></span>
+                </div>
+
+                <button class="btn btn-primary">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+                    </svg>
+                    New Video
+                </button>
+
+                <button class="btn">
+                    Assign Task
+                </button>
+
+                <button class="btn">
+                    Generate Script (AI)
+                </button>
+
+                <button class="btn ai-assistant-btn">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5a.5.5 0 0 0 .364.675l5.714 1.8a.5.5 0 0 1 .31.637l-.965 2.855a.5.5 0 0 1-.637.31l-5.714-1.8a.5.5 0 0 0-.675.364l-1.85 5.802a.5.5 0 0 1-.955 0l-1.85-5.802a.5.5 0 0 0-.675-.364l-5.714 1.8a.5.5 0 0 1-.637-.31l-.965-2.855a.5.5 0 0 1 .31-.637l5.714-1.8a.5.5 0 0 0 .364-.675L.723.648a.5.5 0 0 1 .227-.58L6.742.068a.5.5 0 0 1 .509 0z"/>
+                    </svg>
+                    AI Assistant
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard">
+            <!-- A. Critical Alerts Strip -->
+            <div class="alerts-strip">
+                <div class="alert-card critical" onclick="openPanel('overdue')">
+                    <div class="alert-icon">!</div>
+                    <div>
+                        <div class="alert-text">7 Videos Overdue</div>
+                        <div class="alert-subtext">Requires immediate attention</div>
+                    </div>
+                </div>
+
+                <div class="alert-card warning" onclick="openPanel('stuck')">
+                    <div class="alert-icon">⚠</div>
+                    <div>
+                        <div class="alert-text">5 Stuck in Editing > 24h</div>
+                        <div class="alert-subtext">Bottleneck detected</div>
+                    </div>
+                </div>
+
+                <div class="alert-card critical" onclick="openPanel('review')">
+                    <div class="alert-icon">!</div>
+                    <div>
+                        <div class="alert-text">Client X waiting for review (2 days)</div>
+                        <div class="alert-subtext">SLA breach risk</div>
+                    </div>
+                </div>
+
+                <div class="alert-card info" onclick="openPanel('overloaded')">
+                    <div class="alert-icon">●</div>
+                    <div>
+                        <div class="alert-text">Editor John overloaded (140%)</div>
+                        <div class="alert-subtext">Reassign tasks recommended</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. Live Pipeline Flow -->
+            <div class="panel pipeline-flow">
+                <div class="panel-header">
+                    <div class="panel-title">Live Pipeline Flow</div>
+                    <a class="panel-action" onclick="openPanel('pipeline')">View Details →</a>
+                </div>
+                <div class="flow-container">
+                    <div class="flow-stage" onclick="openPanel('intake')">
+                        <div class="stage-name">📥 Intake</div>
+                        <div class="stage-count">12</div>
+                        <div class="stage-metric">⏱ Avg: 4h</div>
+                        <div class="stage-metric">✓ All on track</div>
+                    </div>
+                    <div class="flow-stage" onclick="openPanel('script')">
+                        <div class="stage-name">✍️ Script</div>
+                        <div class="stage-count">8</div>
+                        <div class="stage-metric stage-warning">⚠ 2 stuck</div>
+                        <div class="stage-metric">⏱ Avg: 12h</div>
+                    </div>
+                    <div class="flow-stage" onclick="openPanel('editing')">
+                        <div class="stage-name">🎬 Editing</div>
+                        <div class="stage-count">15</div>
+                        <div class="stage-metric stage-danger">🔥 Bottleneck</div>
+                        <div class="stage-metric">⏱ Avg: 36h</div>
+                    </div>
+                    <div class="flow-stage" onclick="openPanel('qa')">
+                        <div class="stage-name">✅ QA</div>
+                        <div class="stage-count">5</div>
+                        <div class="stage-metric">⏱ Avg: 6h</div>
+                        <div class="stage-metric">✓ On schedule</div>
+                    </div>
+                    <div class="flow-stage" onclick="openPanel('delivery')">
+                        <div class="stage-name">📤 Delivery</div>
+                        <div class="stage-count">9</div>
+                        <div class="stage-metric">⏱ Avg: 2h</div>
+                        <div class="stage-metric">✓ Ready to ship</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C. Team Load Heatmap -->
+            <div class="panel team-heatmap">
+                <div class="panel-header">
+                    <div class="panel-title">Team Load</div>
+                    <a class="panel-action" onclick="openPanel('team')">Manage →</a>
+                </div>
+                <div class="team-list">
+                    <div class="team-member">
+                        <div class="avatar green">JD</div>
+                        <div class="member-info">
+                            <div class="member-name">John Doe</div>
+                            <div class="member-role">Senior Editor</div>
+                        </div>
+                        <div class="load-indicator">
+                            <div class="load-bar"><div class="load-fill green" style="width: 65%"></div></div>
+                            <div class="load-percent">65%</div>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="avatar red">SM</div>
+                        <div class="member-info">
+                            <div class="member-name">Sarah Miller</div>
+                            <div class="member-role">Video Editor</div>
+                        </div>
+                        <div class="load-indicator">
+                            <div class="load-bar"><div class="load-fill red" style="width: 140%"></div></div>
+                            <div class="load-percent">140%</div>
+                            <span class="overdue-badge">3 overdue</span>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="avatar yellow">MK</div>
+                        <div class="member-info">
+                            <div class="member-name">Mike Kim</div>
+                            <div class="member-role">Script Writer</div>
+                        </div>
+                        <div class="load-indicator">
+                            <div class="load-bar"><div class="load-fill yellow" style="width: 85%"></div></div>
+                            <div class="load-percent">85%</div>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="avatar blue">EJ</div>
+                        <div class="member-info">
+                            <div class="member-name">Emma Johnson</div>
+                            <div class="member-role">Motion Designer</div>
+                        </div>
+                        <div class="load-indicator">
+                            <div class="load-bar"><div class="load-fill green" style="width: 45%"></div></div>
+                            <div class="load-percent">45%</div>
+                        </div>
+                    </div>
+
+                    <div class="team-member">
+                        <div class="avatar purple">AL</div>
+                        <div class="member-info">
+                            <div class="member-name">Alex Lee</div>
+                            <div class="member-role">QA Specialist</div>
+                        </div>
+                        <div class="load-indicator">
+                            <div class="load-bar"><div class="load-fill green" style="width: 70%"></div></div>
+                            <div class="load-percent">70%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. Today's Execution Panel -->
+            <div class="panel today-execution">
+                <div class="panel-header">
+                    <div class="panel-title">Today's Execution</div>
+                    <a class="panel-action" onclick="openPanel('today')">Full Schedule →</a>
+                </div>
+                <div class="execution-list">
+                    <div class="execution-item" onclick="openPanel('video1')">
+                        <div class="priority-dot high"></div>
+                        <div class="execution-details">
+                            <div class="execution-title">Product Launch Video - TechCorp</div>
+                            <div class="execution-meta">
+                                <span>Due: 5:00 PM</span>
+                                <span>Stage: Final Review</span>
+                            </div>
+                        </div>
+                        <div class="execution-status" style="color: var(--accent-red)">At Risk</div>
+                    </div>
+
+                    <div class="execution-item" onclick="openPanel('video2')">
+                        <div class="priority-dot high"></div>
+                        <div class="execution-details">
+                            <div class="execution-title">Social Media Pack - Fashion Brand</div>
+                            <div class="execution-meta">
+                                <span>Due: 3:00 PM</span>
+                                <span>Stage: Editing</span>
+                            </div>
+                        </div>
+                        <div class="execution-status" style="color: var(--accent-orange)">In Progress</div>
+                    </div>
+
+                    <div class="execution-item" onclick="openPanel('video3')">
+                        <div class="priority-dot medium"></div>
+                        <div class="execution-details">
+                            <div class="execution-title">Tutorial Series Ep.5 - EduClient</div>
+                            <div class="execution-meta">
+                                <span>Due: 6:00 PM</span>
+                                <span>Stage: Script Approval</span>
+                            </div>
+                        </div>
+                        <div class="execution-status" style="color: var(--accent-green)">On Track</div>
+                    </div>
+
+                    <div class="execution-item" onclick="openPanel('video4')">
+                        <div class="priority-dot low"></div>
+                        <div class="execution-details">
+                            <div class="execution-title">Testimonial Compilation - StartupX</div>
+                            <div class="execution-meta">
+                                <span>Due: EOD</span>
+                                <span>Stage: Intake</span>
+                            </div>
+                        </div>
+                        <div class="execution-status" style="color: var(--accent-green)">On Track</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E. Pod Performance -->
+            <div class="panel pod-performance">
+                <div class="panel-header">
+                    <div class="panel-title">Pod Performance</div>
+                    <a class="panel-action" onclick="openPanel('pods')">All Pods →</a>
+                </div>
+                <div class="pods-grid">
+                    <div class="pod-card" onclick="openPanel('pod1')">
+                        <div class="pod-name">
+                            <span style="color: var(--accent-blue)">●</span> Alpha Pod
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Completed this week</span>
+                            <span class="pod-stat-value">12</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Avg turnaround</span>
+                            <span class="pod-stat-value">2.3 days</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Active projects</span>
+                            <span class="pod-stat-value">8</span>
+                        </div>
+                        <div class="pod-issues">⚠ 1 issue needs attention</div>
+                    </div>
+
+                    <div class="pod-card" onclick="openPanel('pod2')">
+                        <div class="pod-name">
+                            <span style="color: var(--accent-green)">●</span> Beta Pod
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Completed this week</span>
+                            <span class="pod-stat-value">15</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Avg turnaround</span>
+                            <span class="pod-stat-value">1.8 days</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Active projects</span>
+                            <span class="pod-stat-value">6</span>
+                        </div>
+                        <div class="pod-issues" style="color: var(--accent-green)">✓ No issues</div>
+                    </div>
+
+                    <div class="pod-card" onclick="openPanel('pod3')">
+                        <div class="pod-name">
+                            <span style="color: var(--accent-purple)">●</span> Gamma Pod
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Completed this week</span>
+                            <span class="pod-stat-value">9</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Avg turnaround</span>
+                            <span class="pod-stat-value">3.1 days</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Active projects</span>
+                            <span class="pod-stat-value">11</span>
+                        </div>
+                        <div class="pod-issues">⚠ 2 issues need attention</div>
+                    </div>
+
+                    <div class="pod-card" onclick="openPanel('pod4')">
+                        <div class="pod-name">
+                            <span style="color: var(--accent-orange)">●</span> Delta Pod
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Completed this week</span>
+                            <span class="pod-stat-value">11</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Avg turnaround</span>
+                            <span class="pod-stat-value">2.5 days</span>
+                        </div>
+                        <div class="pod-stat">
+                            <span class="pod-stat-label">Active projects</span>
+                            <span class="pod-stat-value">7</span>
+                        </div>
+                        <div class="pod-issues" style="color: var(--accent-green)">✓ No issues</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- F. Activity Feed -->
+            <div class="panel activity-feed">
+                <div class="panel-header">
+                    <div class="panel-title">Activity Feed</div>
+                </div>
+                <div class="feed-list">
+                    <div class="feed-item">
+                        <div class="feed-time">2m ago</div>
+                        <div class="feed-content">
+                            <span class="feed-highlight">Script completed</span> for "Product Demo v2" by Mike Kim
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-time">15m ago</div>
+                        <div class="feed-content">
+                            <span class="feed-highlight">Client approved</span> "Brand Story Final" - TechCorp
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-time">32m ago</div>
+                        <div class="feed-content">
+                            <span class="feed-highlight">Editor assigned</span> to "Social Media Pack" - Sarah Miller
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-time">1h ago</div>
+                        <div class="feed-content">
+                            <span class="feed-highlight">New request</span> from Fashion Brand - Urgent priority
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-time">2h ago</div>
+                        <div class="feed-content">
+                            <span class="feed-highlight">Video delivered</span> "Tutorial Ep.4" to EduClient
+                        </div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-time">3h ago</div>
+                        <div class="feed-content">
+                            <span class="feed-highlight">Revision requested</span> for "Testimonial Comp" - 2 changes
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- G. AI Insights Panel -->
+            <div class="panel ai-insights">
+                <div class="panel-header">
+                    <div class="panel-title">🧠 AI Insights</div>
+                    <a class="panel-action" onclick="openPanel('ai')">More Insights →</a>
+                </div>
+                <div class="insight-list">
+                    <div class="insight-item">
+                        <div class="insight-title">📉 Scripts in Tech niche underperforming</div>
+                        <div class="insight-desc">Average engagement 23% below benchmark. Consider revising hook structure.</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-title">🖼️ Thumbnail CTR likely low</div>
+                        <div class="insight-desc">3 videos have predicted CTR < 2%. Recommend A/B testing new thumbnails.</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-title">🔄 Client Y has high revision rate</div>
+                        <div class="insight-desc">4.2 avg revisions vs 2.1 company average. Consider pre-call alignment.</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-title">⏰ Best delivery time identified</div>
+                        <div class="insight-desc">Client approvals 40% faster when delivered before 11 AM EST.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Slide-over Panel -->
+    <div class="overlay" id="overlay" onclick="closePanel()"></div>
+    <div class="slide-panel" id="slidePanel">
+        <div class="slide-header">
+            <h2 id="panelTitle">Details</h2>
+            <button class="slide-close" onclick="closePanel()">×</button>
+        </div>
+        <div class="slide-body" id="panelBody">
+            <p>Select an item to view details...</p>
+        </div>
+    </div>
+
+    <script>
+        function openPanel(type) {
+            const panel = document.getElementById('slidePanel');
+            const overlay = document.getElementById('overlay');
+            const title = document.getElementById('panelTitle');
+            const body = document.getElementById('panelBody');
+
+            let content = '';
+
+            switch(type) {
+                case 'overdue':
+                    title.textContent = 'Overdue Videos';
+                    content = `
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-tertiary); border-radius: 6px; border-left: 3px solid var(--accent-red);">
+                                <div style="font-weight: 600; margin-bottom: 4px;">Product Launch Video - TechCorp</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Due: 2 days ago | Stage: Final Review</div>
+                                <div style="margin-top: 8px; display: flex; gap: 8px;">
+                                    <button class="btn" style="padding: 4px 12px; font-size: 11px;">Reassign</button>
+                                    <button class="btn" style="padding: 4px 12px; font-size: 11px;">Contact Client</button>
+                                </div>
+                            </div>
+                            <div style="padding: 16px; background: var(--bg-tertiary); border-radius: 6px; border-left: 3px solid var(--accent-red);">
+                                <div style="font-weight: 600; margin-bottom: 4px;">Brand Story - Fashion Co</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Due: 1 day ago | Stage: Editing</div>
+                                <div style="margin-top: 8px; display: flex; gap: 8px;">
+                                    <button class="btn" style="padding: 4px 12px; font-size: 11px;">Reassign</button>
+                                    <button class="btn" style="padding: 4px 12px; font-size: 11px;">View Details</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'stuck':
+                    title.textContent = 'Stuck in Editing';
+                    content = `
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div style="padding: 16px; background: var(--bg-tertiary); border-radius: 6px;">
+                                <div style="font-weight: 600; margin-bottom: 4px;">Explainer Video - StartupX</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">Stuck for: 32 hours | Assigned: Sarah Miller</div>
+                                <div style="margin-top: 8px; font-size: 12px; color: var(--accent-orange);">⚠ Waiting for assets from client</div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'video1':
+                    title.textContent = 'Product Launch Video - TechCorp';
+                    content = `
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <h3 style="font-size: 13px; margin-bottom: 12px; color: var(--text-secondary);">SCRIPT & NOTES</h3>
+                                <div style="background: var(--bg-tertiary); padding: 16px; border-radius: 6px; margin-bottom: 12px;">
+                                    <div style="font-size: 12px; line-height: 1.6;">[Opening Hook]<br>Did you know that 80% of businesses are missing out on...<br><br>[Main Content]<br>Our solution provides three key benefits...</div>
+                                </div>
+                                <h3 style="font-size: 13px; margin-bottom: 12px; color: var(--text-secondary);">CHECKLIST (SOP)</h3>
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                                        <input type="checkbox" checked> Script approved
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                                        <input type="checkbox" checked> Assets collected
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                                        <input type="checkbox" checked> First cut complete
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                                        <input type="checkbox"> Client review
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                                        <input type="checkbox"> Final revisions
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 13px; margin-bottom: 12px; color: var(--text-secondary);">COMMENTS</h3>
+                                <div style="background: var(--bg-tertiary); padding: 12px; border-radius: 6px; margin-bottom: 12px;">
+                                    <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">John Doe • 2h ago</div>
+                                    <div style="font-size: 12px;">Ready for client review. Minor color grading pending.</div>
+                                </div>
+                                <h3 style="font-size: 13px; margin-bottom: 12px; color: var(--text-secondary);">STATUS HISTORY</h3>
+                                <div style="font-size: 11px; color: var(--text-secondary); line-height: 2;">
+                                    ✓ Intake - 3 days ago<br>
+                                    ✓ Script - 2 days ago<br>
+                                    ✓ Editing - 1 day ago<br>
+                                    → Final Review - Now
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                default:
+                    title.textContent = 'Details';
+                    content = `<p style="color: var(--text-secondary);">Click on any item to view detailed information and take action.</p>`;
+            }
+
+            body.innerHTML = content;
+            panel.classList.add('open');
+            overlay.classList.add('active');
+        }
+
+        function closePanel() {
+            const panel = document.getElementById('slidePanel');
+            const overlay = document.getElementById('overlay');
+            panel.classList.remove('open');
+            overlay.classList.remove('active');
+        }
+
+        // Close panel on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePanel();
+            }
+        });
+    </script>
+</body>
+</html>
